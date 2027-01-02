@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — HandoverGrid</title>
+  <meta name="description" content="Contact HandoverGrid support or request a custom handover pack for your team." />
+  <style>
+    :root{--bg:#f8fafc;--surface:#fff;--navy:#0f172a;--ink:#0f172a;--ink2:#334155;--muted:#64748b;--border:#e2e8f0;--blue:#2563eb;--blue-d:#1d4ed8;--blue-s:#eff6ff;--warn-bg:#fef3c7;--warn-b:#fde68a;--warn-t:#92400e;--sh:0 1px 3px rgba(15,23,42,.05),0 1px 2px rgba(15,23,42,.03);--sh-md:0 10px 24px rgba(15,23,42,.09)}
+    *{box-sizing:border-box}
+    html,body{margin:0;max-width:100%;overflow-x:clip;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+    a{color:var(--blue)}
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:11px 16px}
+    .tb-in{max-width:880px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--navy);font-weight:800;font-size:16px;letter-spacing:-.02em}
+    .brand span{color:var(--blue)}
+    .logo{width:28px;height:28px;border-radius:8px;background:var(--navy);display:grid;place-items:center;flex-shrink:0}
+    .nav-band{background:#fff;border-bottom:1px solid var(--border)}
+    .p-nav{max-width:880px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:9px 16px;scrollbar-width:none}
+    .p-nav::-webkit-scrollbar{display:none}
+    .p-nav a{white-space:nowrap;text-decoration:none;border:1px solid var(--border);background:var(--bg);color:var(--ink2);font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px}
+    .p-nav a:hover{background:#f1f5f9;color:var(--navy)}
+    .p-nav a.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--navy);color:#fff;border:1px solid var(--navy);border-radius:8px;padding:9px 15px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+    .btn.primary{background:var(--blue);border-color:var(--blue)}
+    .btn.primary:hover{background:var(--blue-d)}
+    .btn.secondary{background:#fff;color:var(--ink2);border-color:#cbd5e1}
+    .btn.sm{padding:6px 11px;font-size:12px}
+    main{max-width:880px;margin:0 auto;padding:20px 16px 40px}
+    .hero{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#fff;border-radius:16px;padding:24px;margin-bottom:18px;box-shadow:var(--sh-md)}
+    .hero h1{margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+    .hero p{margin:0;color:#cbd5e1;font-size:14px;max-width:620px}
+    .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:20px;margin-bottom:16px;box-shadow:var(--sh);min-width:0}
+    .grid-2 .card{margin-bottom:0;display:flex;flex-direction:column}
+    .card h2{margin:0 0 8px;font-size:17px;font-weight:800;color:var(--navy)}
+    .card p{margin:0 0 12px;font-size:14px;color:var(--ink2)}
+    .card p.grow{flex:1}
+    .notice{background:var(--warn-bg);border:1px solid var(--warn-b);color:var(--warn-t);border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:16px}
+    .list{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--ink2)}
+    .list li{margin-bottom:6px}
+    .email-pill{display:inline-block;background:var(--blue-s);color:var(--blue);font-weight:700;font-size:13.5px;padding:6px 11px;border-radius:8px;margin-bottom:12px;word-break:break-all}
+    footer{background:#fff;border-top:1px solid var(--border);padding:20px 16px;font-size:12.5px;color:var(--muted)}
+    .ft-in{max-width:880px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+    .ft-links{display:flex;gap:14px;flex-wrap:wrap}
+    .ft-links a{color:var(--ink2);text-decoration:none;font-weight:600}
+    .ft-links a:hover{color:var(--blue);text-decoration:underline}
+    @media (max-width:680px){.grid-2{grid-template-columns:1fr}.hero{padding:19px}.hero h1{font-size:21px}.card{padding:16px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-in">
+      <a class="brand" href="index.html">
+        <div class="logo" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/>
+            <rect x="13" y="3" width="8" height="8" rx="2" fill="#60a5fa"/>
+            <rect x="3" y="13" width="8" height="8" rx="2" fill="#60a5fa"/>
+            <rect x="13" y="13" width="8" height="8" rx="2" fill="#fff"/>
+          </svg>
+        </div>
+        <div>Handover<span>Grid</span></div>
+      </a>
+      <a class="btn primary sm" href="https://docs.google.com/forms/d/e/1FAIpQLSfR5zhqybZ0QE80f_m0rGlJtm5DR1vycs6CtHTgQ-mMZpDd2Q/viewform?usp=dialog" target="_blank" rel="noopener">Order Pack</a>
+    </div>
+  </header>
+
+  <div class="nav-band">
+    <nav class="p-nav" aria-label="Site navigation">
+      <a href="index.html">Workspace</a>
+      <a href="about.html">About</a>
+      <a href="contact.html" class="active">Contact</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="refund.html">Refund</a>
+    </nav>
+  </div>
+
+  <main>
+    <section class="hero">
+      <h1>Contact &amp; Support</h1>
+      <p>Questions about a handover pack, voice-to-steps guide, monthly team tracking, or a custom setup? Email us or send the short order form below.</p>
+    </section>
+
+    <div class="notice"><strong>Safety reminder:</strong> Never send live passwords, OTPs, bank PINs, government IDs, or private customer personal records by email or form.</div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Email Support</h2>
+        <div class="email-pill">handovergrid.support@gmail.com</div>
+        <p class="grow">Use email for general questions, revisions within 7 days of delivery, billing/cancellation requests, or privacy requests. We typically reply within <strong>1&ndash;2 business days</strong> (Monday&ndash;Saturday, IST).</p>
+        <div><a class="btn" href="mailto:handovergrid.support@gmail.com">Send Email</a></div>
+      </div>
+
+      <div class="card">
+        <h2>Order a Custom Pack</h2>
+        <p class="grow">Ready for a done-for-you <strong>Custom Role Pack (&#8377;499 / $19)</strong> or <strong>Monthly Team Updates (&#8377;1,499 / $49/mo)</strong>? Share your job role, team type, and preferred language in our 2-minute order form.</p>
+        <div><a class="btn primary" href="https://docs.google.com/forms/d/e/1FAIpQLSfR5zhqybZ0QE80f_m0rGlJtm5DR1vycs6CtHTgQ-mMZpDd2Q/viewform?usp=dialog" target="_blank" rel="noopener">Open Order Form</a></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Helpful Details to Include</h2>
+      <ul class="list">
+        <li>Your business type (office, retail shop, clinic, workshop, etc.) and number of teams/branches</li>
+        <li>The job role you are handing over or guide you want formatted</li>
+        <li>Preferred output language and currency (&#8377; INR or $ USD)</li>
+        <li>For custom company logins (Admin / Manager / Employee), SSO, or self-hosted server setups: mention your team size and timeline so we can confirm whether a separate quote fits</li>
+      </ul>
+      <p style="margin-top:12px;font-size:13px;color:var(--muted);">Location: Chennai, Tamil Nadu, India &bull; Serving teams worldwide online.</p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="ft-in">
+      <div><strong style="color:var(--navy)">HandoverGrid</strong> &bull; Chennai, Tamil Nadu, India<br />Support: <a href="mailto:handovergrid.support@gmail.com">handovergrid.support@gmail.com</a></div>
+      <div class="ft-links">
+        <a href="index.html">Workspace</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="refund.html">Refund</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
