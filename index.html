@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="ONaTCvSOEgmUKhYjuvwWgu4D-qHzx6njxQ5-P-KBOSI" />
+  <title>HandoverGrid — Simple Handover Checklists, Voice-to-Steps &amp; Guide Tracking</title>
+  <meta name="description" content="Free browser workspace for employee handover checklists, multilingual voice-to-steps guides, review reminders, and team overview. No login required." />
+  <style>
+    :root {
+      --bg:#f8fafc; --surface:#fff; --soft:#f1f5f9;
+      --navy:#0f172a; --ink:#0f172a; --ink2:#334155; --muted:#64748b;
+      --border:#e2e8f0; --border2:#cbd5e1;
+      --blue:#2563eb; --blue-d:#1d4ed8; --blue-s:#eff6ff;
+      --ok:#15803d; --ok-bg:#dcfce7; --ok-b:#bbf7d0;
+      --warn:#b45309; --warn-bg:#fef3c7; --warn-b:#fde68a;
+      --bad:#b91c1c; --bad-bg:#fee2e2; --bad-b:#fecaca;
+      --sh-sm:0 1px 3px rgba(15,23,42,.05),0 1px 2px rgba(15,23,42,.03);
+      --sh-md:0 12px 28px rgba(15,23,42,.09),0 2px 6px rgba(15,23,42,.04);
+      --sw:248px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+    button,input,select,textarea{font-family:inherit}
+    a{color:var(--blue)}
+    .shell{display:flex;min-height:100vh}
+
+    /* Sidebar */
+    .sidebar{width:var(--sw);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:30;padding:18px 14px}
+    .brand-link{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);padding:2px 6px 15px;border-bottom:1px solid var(--border);margin-bottom:14px}
+    .brand-mark{width:34px;height:34px;border-radius:10px;background:var(--navy);display:grid;place-items:center;flex-shrink:0}
+    .brand-text{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+    .brand-text span{color:var(--blue)}
+    .brand-sub{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:2px}
+    .nav-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;padding:4px 10px 8px}
+    .side-nav{display:flex;flex-direction:column;gap:4px;flex:1}
+    .nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--ink2);font-size:13.5px;font-weight:600;cursor:pointer;text-align:left;transition:.14s}
+    .nav-item svg{width:17px;height:17px;flex-shrink:0;opacity:.72}
+    .nav-item:hover{background:var(--soft);color:var(--navy)}
+    .nav-item.active{background:var(--blue-s);color:var(--blue);border-color:#dbeafe}
+    .nav-item.active svg{opacity:1;color:var(--blue)}
+    .nav-badge{margin-left:auto;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px}
+    .nav-badge.alert{background:var(--bad-bg);color:var(--bad)}
+    .nav-badge.warn{background:var(--warn-bg);color:var(--warn)}
+    .side-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--border)}
+    .privacy-box{background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:10px 11px;margin-bottom:10px;font-size:11.5px;color:var(--ink2)}
+    .privacy-box strong{display:flex;align-items:center;gap:6px;color:var(--navy);font-size:12px;margin-bottom:2px}
+    .dot-ok{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+    .reset-link{background:none;border:none;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;padding:6px 0 0;text-decoration:underline}
+    .reset-link:hover{color:var(--navy)}
+
+    /* Main Column & Header */
+    .main-col{flex:1;margin-left:var(--sw);display:flex;flex-direction:column;min-width:0}
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:12px 24px}
+    .topbar-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .m-brand{display:none;align-items:center;gap:8px;font-weight:800;font-size:16px;color:var(--navy)}
+    .tb-title h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;color:var(--navy);line-height:1.2}
+    .tb-title p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+    .tb-acts{display:flex;align-items:center;gap:8px}
+    .trust-pill{background:#f0fdf4;border:1px solid var(--ok-b);color:var(--ok);font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;white-space:nowrap}
+    .m-nav{display:none;gap:6px;overflow-x:auto;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--border);scrollbar-width:none}
+    .m-nav::-webkit-scrollbar{display:none}
+    .m-nav button{white-space:nowrap;border:1px solid var(--border);background:var(--bg);color:var(--ink2);font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer}
+    .m-nav button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+    main.ws{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:22px 24px 36px}
+    .panel{display:none}
+    .panel.active{display:block}
+
+    /* Executive Hero Banner */
+    .hero{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#fff;border-radius:16px;padding:24px;margin-bottom:18px;box-shadow:var(--sh-md)}
+    .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+    .hero h2{margin:0 0 6px;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+    .hero p{margin:0;font-size:13.5px;color:#cbd5e1;max-width:600px}
+    .sample-chip{background:rgba(254,243,199,.15);border:1px solid rgba(253,230,138,.45);color:#fef08a;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px;white-space:nowrap}
+    .steps-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .step-btn{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 13px;display:flex;gap:10px;align-items:flex-start;text-align:left;cursor:pointer;transition:.14s;color:var(--ink)}
+    .step-btn:hover{transform:translateY(-1px);border-color:var(--blue)}
+    .step-num{width:24px;height:24px;border-radius:7px;background:var(--blue);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex-shrink:0;margin-top:1px}
+    .step-btn strong{display:block;font-size:13px;color:var(--navy)}
+    .step-btn span{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px}
+
+    /* Cards & Grids */
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:18px 20px;margin-bottom:18px;box-shadow:var(--sh-sm)}
+    .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .card h2{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.015em;color:var(--navy)}
+    .card h3{margin:0;font-size:15px;font-weight:700;color:var(--navy)}
+    .muted{color:var(--muted);font-size:13px}
+    .micro{color:var(--muted);font-size:12px}
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+    .kpi{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:15px;box-shadow:var(--sh-sm);border-top:3px solid var(--blue)}
+    .kpi.ok{border-top-color:var(--ok)} .kpi.warn{border-top-color:var(--warn)} .kpi.bad{border-top-color:var(--bad)}
+    .kpi-label{font-size:12px;font-weight:700;color:var(--muted)}
+    .kpi-val{font-size:28px;font-weight:800;letter-spacing:-.03em;color:var(--navy);margin:4px 0 2px;line-height:1.1}
+    .kpi-note{font-size:12px;color:var(--muted)}
+    .grid-ov{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:18px}
+    .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px}
+    .grid-ov .card,.grid-2 .card{margin-bottom:0}
+
+    /* Buttons & Inputs */
+    .btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--navy);color:#fff;border:1px solid var(--navy);border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;transition:.14s}
+    .btn:hover{background:#1e293b}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .btn.primary{background:var(--blue);border-color:var(--blue)} .btn.primary:hover{background:var(--blue-d)}
+    .btn.secondary{background:#fff;color:var(--ink2);border-color:var(--border2)} .btn.secondary:hover{background:var(--soft);color:var(--navy)}
+    .btn.success{background:var(--ok);border-color:var(--ok)} .btn.success:hover{background:#166534}
+    .btn.danger{background:var(--bad);border-color:var(--bad)} .btn.danger:hover{background:#991b1b}
+    .btn.ghost-bad{background:transparent;border-color:transparent;color:var(--muted);padding:4px 8px} .btn.ghost-bad:hover{background:var(--bad-bg);color:var(--bad)}
+    .btn.sm{padding:5.5px 10px;font-size:12px;border-radius:7px}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+    label.field{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:4px}
+    input[type="text"],input[type="date"],select,textarea{width:100%;padding:8.5px 11px;border:1px solid var(--border2);border-radius:8px;font-size:13.5px;background:#fff;color:var(--ink)}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+    textarea{min-height:150px;resize:vertical;line-height:1.55}
+
+    /* Tables, Pills & Bars */
+    .tbl-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th{text-align:left;padding:9px 10px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+    td{padding:11px 10px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--ink2)}
+    tbody tr:last-child td{border-bottom:none}
+    tbody tr:hover td{background:#f8fafc}
+    .pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+    .pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)}
+    .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.info{background:var(--blue-s);color:var(--blue)}
+    .pill.neutral{background:var(--soft);color:var(--ink2)}
+    .prog{display:flex;align-items:center;gap:8px;min-width:108px}
+    .bar-bg{flex:1;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;min-width:58px}
+    .bar-fill{height:100%;border-radius:999px;background:var(--blue)}
+    .bar-fill.ok{background:var(--ok)} .bar-fill.warn{background:var(--warn)} .bar-fill.bad{background:var(--bad)}
+
+    /* Donut */
+    .donut-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:4px}
+    .donut-box{position:relative;width:144px;height:144px}
+    .donut-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+    .donut-mid strong{font-size:25px;font-weight:800;color:var(--navy);line-height:1}
+    .donut-mid span{font-size:11.5px;color:var(--muted);margin-top:3px}
+    .legend{width:100%;display:flex;flex-direction:column;gap:7px}
+    .leg-row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:6px 10px;border-radius:8px;background:var(--bg);color:var(--ink2)}
+    .leg-l{display:flex;align-items:center;gap:8px;font-weight:600}
+    .leg-dot{width:9px;height:9px;border-radius:50%}
+
+    /* Lists & Notices */
+    .alert-list{list-style:none;padding:0;margin:0}
+    .alert-list li{padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+    .alert-list li:last-child{border-bottom:none}
+    .alert-list strong{display:block;color:var(--navy);font-size:13px}
+    .empty{padding:18px;text-align:center;color:var(--muted);font-size:13px;background:var(--bg);border:1px dashed var(--border2);border-radius:11px}
+    .notice{background:var(--warn-bg);border:1px solid var(--warn-b);color:#92400e;border-radius:11px;padding:10px 13px;font-size:12.5px;margin-bottom:16px}
+
+    /* Checklist Tab */
+    .t-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:14px}
+    .t-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:11px 14px;margin-bottom:16px;font-size:13px}
+    .t-meta span{display:block;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+    .t-meta strong{color:var(--navy)}
+    .cat-h{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;margin:14px 0 6px;font-size:12.5px;font-weight:800;color:var(--navy)}
+    .i-row{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;padding:11px 8px;border-bottom:1px solid var(--border)}
+    .i-row:hover{background:#f8fafc}
+    .i-row input[type="checkbox"]{width:16px;height:16px;margin-top:3px;cursor:pointer;accent-color:var(--blue)}
+    .i-txt{font-size:13.5px;font-weight:600;color:var(--navy)}
+    .i-txt.done{text-decoration:line-through;color:#94a3b8;font-weight:500}
+    .i-meta{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:5px;font-size:12px;color:var(--muted)}
+    .bk-in{width:155px!important;padding:4px 8px!important;font-size:12px!important;border-radius:6px!important}
+    .bk-in.miss{border-color:#f87171;background:#fef2f2}
+    .sig-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+    .sig-card{border:1px solid var(--border);border-radius:11px;padding:13px;background:var(--bg)}
+    .sig-card.signed{background:#f0fdf4;border-color:var(--ok-b)}
+    .sig-role{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .sig-name{font-size:14.5px;font-weight:700;color:var(--navy);margin:3px 0 9px}
+    .sig-check{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer}
+    .sig-check input{width:15px;height:15px;accent-color:var(--ok)}
+    .sig-line{display:none;margin-top:26px;padding-top:6px;border-top:1px solid #64748b;font-size:11px;color:var(--muted)}
+
+    /* Voice */
+    .v-status{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:10px;font-size:13px;font-weight:600;background:var(--blue-s);color:var(--blue);border:1px solid #dbeafe;margin-bottom:14px}
+    .v-dot{width:9px;height:9px;border-radius:50%;background:var(--blue);flex-shrink:0}
+    .v-status.rec{background:var(--bad-bg);color:var(--bad);border-color:var(--bad-b)}
+    .v-status.rec .v-dot{background:var(--bad);animation:pulse 1s infinite}
+    @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.5}}
+    .preview{background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:13px;font-size:13px;white-space:pre-wrap;line-height:1.6;color:var(--ink2);min-height:155px;max-height:280px;overflow-y:auto}
+
+    /* Guides */
+    .f-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+    .chip{border:1px solid var(--border);background:var(--surface);color:var(--ink2);font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer}
+    .chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .sop{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:var(--sh-sm);border-left:4px solid #94a3b8}
+    .sop.outdated{border-left-color:var(--bad)} .sop.due{border-left-color:var(--warn)} .sop.ok{border-left-color:var(--ok)}
+    .sop-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+    .sop-t{font-size:15px;font-weight:800;color:var(--navy);margin:0 0 5px}
+    .sop-b{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--ink2);white-space:pre-wrap;line-height:1.55;margin:10px 0 12px}
+    .sop-m{display:flex;gap:13px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+    .sop-ed{background:var(--blue-s);border:1px solid #dbeafe;border-radius:10px;padding:13px;margin-top:10px}
+
+    /* Pricing */
+    .p-head{text-align:center;max-width:580px;margin:4px auto 22px}
+    .p-head h2{font-size:24px;font-weight:800;margin:0 0 6px;letter-spacing:-.02em;color:var(--navy)}
+    .p-head p{margin:0 0 14px;color:var(--muted);font-size:14px}
+    .cur-tog{display:inline-flex;background:var(--soft);border:1px solid var(--border);border-radius:999px;padding:3px}
+    .cur-tog button{border:none;background:transparent;color:var(--muted);font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:999px;cursor:pointer}
+    .cur-tog button.active{background:#fff;color:var(--navy);box-shadow:var(--sh-sm)}
+    .p-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
+    .plan{background:#fff;border:1px solid var(--border);border-radius:15px;padding:22px;display:flex;flex-direction:column;box-shadow:var(--sh-sm);position:relative}
+    .plan.feat{border:2px solid var(--blue);box-shadow:var(--sh-md)}
+    .pop{position:absolute;top:-11px;left:20px;background:var(--blue);color:#fff;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:3px 10px;border-radius:999px}
+    .p-name{font-size:16px;font-weight:800;color:var(--navy)}
+    .p-sub{font-size:12px;color:var(--muted);margin-top:2px}
+    .p-val{font-size:32px;font-weight:800;letter-spacing:-.03em;color:var(--navy);margin:12px 0 2px;line-height:1.1}
+    .p-term{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+    .p-list{list-style:none;padding:0;margin:0 0 18px;flex:1;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--ink2)}
+    .p-list li{display:flex;gap:8px;align-items:flex-start}
+    .chk{color:var(--ok);font-weight:900}
+
+    /* Footer & Toast */
+    footer.ft{background:#fff;border-top:1px solid var(--border);padding:22px 24px;font-size:12.5px;color:var(--muted)}
+    .ft-in{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+    .ft-links{display:flex;gap:14px;flex-wrap:wrap}
+    .ft-links a{color:var(--ink2);text-decoration:none;font-weight:600}
+    .ft-links a:hover{color:var(--blue);text-decoration:underline}
+    .toast{position:fixed;bottom:18px;right:18px;background:var(--navy);color:#fff;font-size:13px;font-weight:600;padding:10px 15px;border-radius:10px;box-shadow:var(--sh-md);z-index:60;opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}
+    .toast.show{opacity:1;transform:translateY(0)}
+
+    @media (max-width:1024px){
+      .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .grid-ov,.grid-2,.p-grid{grid-template-columns:1fr}
+    }
+    @media (max-width:880px){
+      .sidebar{display:none}
+      .main-col{margin-left:0}
+      .m-brand,.m-nav{display:flex}
+      .tb-title{display:none}
+      .topbar{padding:11px 14px}
+      main.ws{padding:14px 14px 30px}
+      .steps-row,.sig-grid{grid-template-columns:1fr}
+      .hero{padding:18px}
+      .hero h2{font-size:19px}
+      footer.ft{padding:18px 14px}
+    }
+    @media (max-width:540px){
+      .kpi-grid{gap:10px}
+      .kpi{padding:12px}
+      .kpi-val{font-size:23px}
+      .trust-pill{display:none}
+      .i-row{grid-template-columns:22px 1fr}
+      .bk-in{width:100%!important}
+    }
+    @media print{
+      .sidebar,.topbar,.m-nav,footer.ft,.no-print,.toast{display:none!important}
+      .main-col{margin-left:0!important}
+      body{background:#fff!important}
+      main.ws{max-width:100%;padding:0}
+      .panel{display:none!important}
+      .panel.active{display:block!important}
+      .card,.kpi,.hero{box-shadow:none!important;break-inside:avoid}
+      .hero{background:#f8fafc!important;color:#0f172a!important;border:1px solid #cbd5e1}
+      .hero p{color:#475569!important}
+      .sig-line{display:block!important}
+      .sig-grid{grid-template-columns:repeat(3,1fr)!important}
+      .bk-in{border:none!important;background:transparent!important;padding:0!important}
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar no-print">
+      <a class="brand-link" href="#overview" onclick="switchTab('dashboard');return false;">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/>
+            <rect x="13" y="3" width="8" height="8" rx="2" fill="#60a5fa"/>
+            <rect x="3" y="13" width="8" height="8" rx="2" fill="#60a5fa"/>
+            <rect x="13" y="13" width="8" height="8" rx="2" fill="#fff"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-text">Handover<span>Grid</span></div>
+          <span class="brand-sub">Simple Team Handovers</span>
+        </div>
+      </a>
+      <div class="nav-label">Workspace</div>
+      <nav class="side-nav" id="side-nav">
+        <button type="button" class="nav-item active" data-tab="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Overview
+        </button>
+        <button type="button" class="nav-item" data-tab="transfer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Handover Checklist
+          <span class="nav-badge alert" id="badge-transfer">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="voice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          Voice-to-Steps
+        </button>
+        <button type="button" class="nav-item" data-tab="verify">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Check Old Guides
+          <span class="nav-badge warn" id="badge-verify">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="pricing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          Prices &amp; Orders
+        </button>
+      </nav>
+      <div class="side-foot">
+        <div class="privacy-box">
+          <strong><span class="dot-ok"></span>Private on your device</strong>
+          Saves only in this browser. No login or signup needed.
+        </div>
+        <a class="btn primary sm" style="width:100%;" href="https://docs.google.com/forms/d/e/1FAIpQLSfR5zhqybZ0QE80f_m0rGlJtm5DR1vycs6CtHTgQ-mMZpDd2Q/viewform?usp=dialog" target="_blank" rel="noopener">Order Custom Pack</a>
+        <div style="text-align:center;">
+          <button type="button" class="reset-link" onclick="resetDemo()">Reset sample data</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <header class="topbar no-print">
+        <div class="topbar-in">
+          <div class="m-brand">
+            <div class="brand-mark" style="width:28px;height:28px;border-radius:8px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/>
+                <rect x="13" y="3" width="8" height="8" rx="2" fill="#60a5fa"/>
+                <rect x="3" y="13" width="8" height="8" rx="2" fill="#60a5fa"/>
+                <rect x="13" y="13" width="8" height="8" rx="2" fill="#fff"/>
+              </svg>
+            </div>
+            <span>Handover<span style="color:var(--blue);">Grid</span></span>
+          </div>
+          <div class="tb-title">
+            <h1 id="page-title">Overview</h1>
+            <p id="page-subtitle">See what is done, missing a backup, or outdated across your teams.</p>
+          </div>
+          <div class="tb-acts">
+            <span class="trust-pill">No login &bull; Free tool</span>
+            <button type="button" class="btn secondary sm" onclick="switchTab('pricing')">Prices</button>
+            <a class="btn primary sm" href="https://docs.google.com/forms/d/e/1FAIpQLSfR5zhqybZ0QE80f_m0rGlJtm5DR1vycs6CtHTgQ-mMZpDd2Q/viewform?usp=dialog" target="_blank" rel="noopener">Order Pack</a>
+          </div>
+        </div>
+      </header>
+
+      <nav class="m-nav no-print" id="mobile-nav">
+        <button type="button" class="active" data-tab="dashboard">Overview</button>
+        <button type="button" data-tab="transfer">Checklist</button>
+        <button type="button" data-tab="voice">Voice-to-Steps</button>
+        <button type="button" data-tab="verify">Old Guides</button>
+        <button type="button" data-tab="pricing">Prices</button>
+      </nav>
+
+      <main class="ws">
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-dashboard" class="panel active">
+          <div class="hero">
+            <div class="hero-top">
+              <div>
+                <h2>Keep work running smoothly when an employee leaves.</h2>
+                <p>Built for offices, shops, clinics, and service workshops worldwide. Track tasks, record steps by speaking, and make sure saved guides stay up to date.</p>
+              </div>
+              <div class="sample-chip">Sample data &bull; Safe to edit</div>
+            </div>
+            <div class="steps-row no-print">
+              <button type="button" class="step-btn" onclick="switchTab('transfer')">
+                <span class="step-num">1</span>
+                <span><strong>Handover Checklist</strong><span>Tick off tasks, set backups, and print a signed PDF.</span></span>
+              </button>
+              <button type="button" class="step-btn" onclick="switchTab('voice')">
+                <span class="step-num">2</span>
+                <span><strong>Voice-to-Steps</strong><span>Speak in Tamil, English, or 9 other languages.</span></span>
+              </button>
+              <button type="button" class="step-btn" onclick="switchTab('verify')">
+                <span class="step-num">3</span>
+                <span><strong>Check Old Guides</strong><span>Catch outdated steps before new hires use them.</span></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="kpi-grid"></div>
+
+          <div class="grid-ov">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Team-by-Team Health</h2>
+                  <div class="muted">Example teams: Main Office, City Shop, and Service Workshop.</div>
+                </div>
+                <div class="btn-row no-print">
+                  <button type="button" class="btn secondary sm" onclick="window.print()">Print PDF</button>
+                  <button type="button" class="btn secondary sm" onclick="resetDemo()">Reset Sample</button>
+                </div>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Team</th><th>Missing Backups</th><th>Old Guides</th><th>Progress</th><th>Status</th></tr>
+                  </thead>
+                  <tbody id="branch-gap-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head" style="margin-bottom:8px;">
+                <div><h2>Task Progress</h2><div class="muted">Across all active handovers.</div></div>
+              </div>
+              <div class="donut-wrap" id="donut-root"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><div><h3>Important Tasks With No Backup</h3><div class="muted">Assign a cover person so work doesn&rsquo;t stall.</div></div></div>
+              <ul class="alert-list" id="no-backup-list"></ul>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Guides That Need a Check</h3><div class="muted">Overdue, due soon, or not verified yet.</div></div></div>
+              <ul class="alert-list" id="outdated-sop-list"></ul>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Active Handovers</h2><div class="muted">Open any sheet to tick items, add backups, or print signatures.</div></div>
+              <button type="button" class="btn primary sm no-print" onclick="openNewTransferFromDash()">+ New Handover</button>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr><th>Team</th><th>Job Role</th><th>Leaving &rarr; Taking Over</th><th>Done</th><th>Signed</th><th class="no-print">Action</th></tr>
+                </thead>
+                <tbody id="transfer-summary-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: HANDOVER CHECKLIST -->
+        <section id="tab-transfer" class="panel">
+          <div class="notice no-print"><strong>Safety tip:</strong> Never type real passwords, OTPs, bank PINs, or ID numbers here. Write actions like &ldquo;Ask IT to update email access&rdquo; or &ldquo;Return keys to manager.&rdquo;</div>
+          <div class="card no-print">
+            <div class="card-head" style="margin-bottom:0;">
+              <div style="flex:1;min-width:220px;">
+                <label class="field" for="transfer-select">Choose Handover</label>
+                <select id="transfer-select"></select>
+              </div>
+              <div class="btn-row" style="margin-top:18px;">
+                <button type="button" class="btn secondary" onclick="toggleNewTransfer()">+ New Handover</button>
+                <button type="button" class="btn primary" onclick="window.print()">Print / Signed PDF</button>
+              </div>
+            </div>
+            <div id="new-transfer-box" style="display:none;margin-top:15px;padding-top:15px;border-top:1px solid var(--border);">
+              <h3 style="margin-bottom:10px;">Start a New Handover</h3>
+              <div class="form-grid">
+                <div><label class="field" for="nt-branch">Team / Branch</label><input id="nt-branch" type="text" placeholder="e.g., Main Office" /></div>
+                <div><label class="field" for="nt-role">Job Role</label><input id="nt-role" type="text" placeholder="e.g., Front Desk Admin" /></div>
+                <div><label class="field" for="nt-out">Person Leaving</label><input id="nt-out" type="text" placeholder="Full name" /></div>
+                <div><label class="field" for="nt-in">Person Taking Over</label><input id="nt-in" type="text" placeholder="Full name" /></div>
+                <div><label class="field" for="nt-mgr">Manager Checking</label><input id="nt-mgr" type="text" placeholder="Full name" /></div>
+                <div><label class="field" for="nt-date">Last Working Day</label><input id="nt-date" type="date" /></div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn success" onclick="createTransfer()">Save Handover</button>
+                <button type="button" class="btn secondary" onclick="toggleNewTransfer()">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div id="transfer-header"></div>
+            <div id="transfer-items-root"></div>
+            <div class="no-print" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+              <h3 style="margin-bottom:10px;">Add Checklist Item</h3>
+              <div class="form-grid">
+                <div>
+                  <label class="field" for="ai-type">Group</label>
+                  <select id="ai-type">
+                    <option value="responsibility">Key Responsibility (needs backup)</option>
+                    <option value="task">Open Task to Finish</option>
+                    <option value="document">Keys, Files &amp; Access to Return</option>
+                  </select>
+                </div>
+                <div><label class="field" for="ai-backup">Backup Person (optional)</label><input id="ai-backup" type="text" placeholder="Leave blank to flag" /></div>
+                <div><label class="field" for="ai-due">Due Date (optional)</label><input id="ai-due" type="date" /></div>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+                <input id="ai-text" type="text" style="flex:1;min-width:210px;" placeholder="e.g., Show how to close daily cash drawer..." />
+                <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap;">
+                  <input id="ai-critical" type="checkbox" style="width:16px;height:16px;accent-color:var(--bad);" /> Important
+                </label>
+              </div>
+              <button type="button" class="btn" onclick="addTransferItem()">+ Add Item</button>
+            </div>
+            <div style="margin-top:24px;padding-top:16px;border-top:2px solid var(--navy);">
+              <h3>Sign-Off Confirmation</h3>
+              <div class="muted" style="margin-top:2px;">Use <strong>Print / Signed PDF</strong> to keep a signed copy.</div>
+              <div class="sig-grid" id="sig-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: VOICE-TO-STEPS -->
+        <section id="tab-voice" class="panel">
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <div class="card-head">
+                <div><h2>Speak a Task Out Loud</h2><div class="muted">Explain how you do a job in plain words, then turn it into clean steps.</div></div>
+              </div>
+              <div id="voice-status" class="v-status"><span class="v-dot"></span><span id="voice-status-text">Ready. Press Start Recording or type notes below.</span></div>
+              <div class="form-grid">
+                <div>
+                  <label class="field" for="v-lang">Language</label>
+                  <select id="v-lang">
+                    <option value="en-IN">English (India)</option>
+                    <option value="ta-IN">Tamil (&#2980;&#2990;&#3007;&#2996;&#3021;)</option>
+                    <option value="en-US">English (Global / US)</option>
+                    <option value="hi-IN">Hindi (&#2361;&#2367;&#2344;&#2381;&#2342;&#2368;)</option>
+                    <option value="ml-IN">Malayalam (&#3374;&#3378;&#3375;&#3390;&#3379;&#3330;)</option>
+                    <option value="te-IN">Telugu (&#3108;&#3142;&#3122;&#3137;&#3095;&#3137;)</option>
+                    <option value="kn-IN">Kannada (&#3221;&#3240;&#3277;&#3240;&#3233;)</option>
+                    <option value="es-ES">Spanish (Espa&ntilde;ol)</option>
+                    <option value="fr-FR">French (Fran&ccedil;ais)</option>
+                    <option value="de-DE">German (Deutsch)</option>
+                    <option value="ar-SA">Arabic (&#1575;&#1604;&#1593;&#1585;&#1576;&#1610;&#1577;)</option>
+                  </select>
+                </div>
+                <div><label class="field" for="v-branch">Team / Branch</label><input id="v-branch" type="text" placeholder="e.g., Service Workshop" /></div>
+                <div><label class="field" for="v-role">Job Role</label><input id="v-role" type="text" placeholder="e.g., Store Assistant" /></div>
+                <div><label class="field" for="v-title">Guide Name</label><input id="v-title" type="text" placeholder="e.g., Morning Opening Steps" /></div>
+              </div>
+              <div class="btn-row" style="margin-bottom:12px;">
+                <button type="button" class="btn primary" id="btn-rec-start" onclick="startDictation()">Start Recording</button>
+                <button type="button" class="btn danger" id="btn-rec-stop" onclick="stopDictation()" disabled>Stop</button>
+                <button type="button" class="btn secondary" onclick="formatAsSop()">Clean Steps</button>
+                <button type="button" class="btn secondary" onclick="clearVoice()">Clear</button>
+              </div>
+              <label class="field" for="v-text">Your Notes / Spoken Text</label>
+              <textarea id="v-text" placeholder="Example: Open the main door at 9 AM. Count starting cash and write it in the daily book. Check ready customer orders..."></textarea>
+              <p class="micro" style="margin:8px 0 0;">Live voice dictation works best in Chrome or Edge. You can also type or paste notes directly.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div><h2>Save Reusable Guide</h2><div class="muted">Set an owner and review cycle so it stays fresh.</div></div>
+                <button type="button" class="btn secondary sm" onclick="copyVoicePreview()">Copy Steps</button>
+              </div>
+              <div class="preview" id="voice-preview">Start speaking or typing on the left to preview your guide here.</div>
+              <div class="form-grid" style="margin-top:14px;">
+                <div><label class="field" for="v-owner">Person Who Does This</label><input id="v-owner" type="text" placeholder="Name or role" /></div>
+                <div><label class="field" for="v-reviewer">Manager Who Checks</label><input id="v-reviewer" type="text" placeholder="Name or role" /></div>
+                <div>
+                  <label class="field" for="v-cycle">Check Again Every</label>
+                  <select id="v-cycle">
+                    <option value="30">30 days</option><option value="60">60 days</option>
+                    <option value="90" selected>90 days</option><option value="180">180 days</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-row" style="margin-top:6px;">
+                <button type="button" class="btn success" onclick="saveVoiceSop()">Save to Check Old Guides</button>
+                <a class="btn secondary" href="https://docs.google.com/forms/d/e/1FAIpQLSfR5zhqybZ0QE80f_m0rGlJtm5DR1vycs6CtHTgQ-mMZpDd2Q/viewform?usp=dialog" target="_blank" rel="noopener">Send Audio File Instead</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: CHECK OLD GUIDES -->
+        <section id="tab-verify" class="panel">
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Check Old Guides</h2><div class="muted">Keep one owner and review date on every saved guide.</div></div>
+              <button type="button" class="btn primary sm no-print" onclick="switchTab('voice')">+ Add Guide</button>
+            </div>
+            <div class="f-bar no-print">
+              <div id="sop-status-filters" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+              <select id="sop-branch-filter" style="width:auto;min-width:145px;padding:6px 10px;font-size:12.5px;"></select>
+              <input id="sop-search" type="text" placeholder="Search guide or role..." style="max-width:220px;padding:6px 10px;font-size:12.5px;" />
+            </div>
+            <div id="sop-list-root"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: PRICES & ORDERS -->
+        <section id="tab-pricing" class="panel">
+          <div class="p-head">
+            <h2>Simple Prices. No Lock-In.</h2>
+            <p>Use the free workspace yourself. Only pay if you want us to build clean checklists, format voice guides, or track monthly updates by email.</p>
+            <div class="cur-tog">
+              <button type="button" id="cur-inr" class="active" onclick="setCurrency('INR')">India (&#8377; INR)</button>
+              <button type="button" id="cur-usd" onclick="setCurrency('USD')">Global ($ USD)</button>
+            </div>
+          </div>
+
+          <div class="p-grid">
+            <div class="plan">
+              <div class="p-name">Free Workspace</div>
+              <div class="p-sub">Do it yourself right here</div>
+              <div class="p-val" id="price-free">&#8377;0</div>
+              <div class="p-term">Free forever &bull; No account needed</div>
+              <ul class="p-list">
+                <li><span class="chk">&#10003;</span><span>Full Handover Checklist &amp; signed PDF print</span></li>
+                <li><span class="chk">&#10003;</span><span>Voice-to-Steps in 11 language options</span></li>
+                <li><span class="chk">&#10003;</span><span>Review dates &amp; outdated guide alerts</span></li>
+                <li><span class="chk">&#10003;</span><span>Saved privately in your own browser</span></li>
+              </ul>
+              <button type="button" class="btn secondary" onclick="switchTab('transfer')">Use Free Now</button>
+            </div>
+
+            <div class="plan feat">
+              <span class="pop">Most Popular</span>
+              <div class="p-name">Custom Role Pack</div>
+              <div class="p-sub">Custom Role + Voice SOP Pack</div>
+              <div class="p-val" id="price-pack">&#8377;499</div>
+              <div class="p-term">One-time &bull; Delivered in 1&ndash;2 business days</div>
+              <ul class="p-list">
+                <li><span class="chk">&#10003;</span><span>Custom handover checklist for 1 job role</span></li>
+                <li><span class="chk">&#10003;</span><span>Return-access &amp; keys sheet (no passwords stored)</span></li>
+                <li><span class="chk">&#10003;</span><span>Formatted step-by-step guide from notes or voice</span></li>
+                <li><span class="chk">&#10003;</span><span>Editable file + signed PDF sent by email</span></li>
+              </ul>
+              <a class="btn primary" href="https://docs.google.com/forms/d/e/1FAIpQLSfR5zhqybZ0QE80f_m0rGlJtm5DR1vycs6CtHTgQ-mMZpDd2Q/viewform?usp=dialog" target="_blank" rel="noopener">Order Custom Pack</a>
+            </div>
+
+            <div class="plan">
+              <div class="p-name">Monthly Team Updates</div>
+              <div class="p-sub">Managed Continuity Ledger</div>
+              <div class="p-val" id="price-monthly">&#8377;1,499</div>
+              <div class="p-term">Per month &bull; Pause or cancel anytime</div>
+              <ul class="p-list">
+                <li><span class="chk">&#10003;</span><span>Covers up to 5 teams, shops, or branches</span></li>
+                <li><span class="chk">&#10003;</span><span>Monthly voice-to-steps updates by email</span></li>
+                <li><span class="chk">&#10003;</span><span>Review date reminders &amp; tracking</span></li>
+                <li><span class="chk">&#10003;</span><span>Monthly risk summary PDF for managers</span></li>
+              </ul>
+              <a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfR5zhqybZ0QE80f_m0rGlJtm5DR1vycs6CtHTgQ-mMZpDd2Q/viewform?usp=dialog" target="_blank" rel="noopener">Start Monthly Plan</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:12px;">How Paid Orders Work</h3>
+            <div class="steps-row">
+              <div class="step-btn" style="cursor:default;"><span class="step-num">1</span><span><strong>Fill the Order Form</strong><span>Share your job role and what guides you need (2 minutes).</span></span></div>
+              <div class="step-btn" style="cursor:default;"><span class="step-num">2</span><span><strong>Confirm &amp; Pay by Email</strong><span>We reply from <strong>handovergrid.support@gmail.com</strong> with UPI (India) or a global link (USD).</span></span></div>
+              <div class="step-btn" style="cursor:default;"><span class="step-num">3</span><span><strong>Receive Your Files</strong><span>Once payment clears, we email your finished files within 1&ndash;2 business days.</span></span></div>
+            </div>
+            <p class="micro" style="margin:12px 0 0;">Need custom staff logins (Admin / Manager / Employee) or company server setup? Email <a href="mailto:handovergrid.support@gmail.com">handovergrid.support@gmail.com</a> for a separate quote. Never send passwords, OTPs, bank PINs, or ID numbers.</p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="ft no-print">
+        <div class="ft-in">
+          <div>
+            <strong style="color:var(--navy);">HandoverGrid</strong> &bull; Simple handover checklists &amp; voice guides &bull; Chennai, Tamil Nadu, India<br />
+            Support: <a href="mailto:handovergrid.support@gmail.com">handovergrid.support@gmail.com</a> &bull; Workspace notes stay on your device.
+          </div>
+          <div class="ft-links">
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+            <a href="privacy.html">Privacy</a>
+            <a href="terms.html">Terms</a>
+            <a href="refund.html">Refund</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    var KEY = 'handovergrid_state_v3';
+    var TAB_META = {
+      dashboard: { t: 'Overview', s: 'See what is done, missing a backup, or outdated across your teams.' },
+      transfer: { t: 'Handover Checklist', s: 'Tick off tasks, assign backups, and print a signed PDF.' },
+      voice: { t: 'Voice-to-Steps', s: 'Speak a task out loud in 11 languages and save a clear guide.' },
+      verify: { t: 'Check Old Guides', s: 'Keep saved guides accurate with owners and review reminders.' },
+      pricing: { t: 'Prices & Orders', s: 'Free tool plus affordable done-for-you email packs.' }
+    };
+    var LANGS = {
+      'en-IN':'English (IN)','ta-IN':'Tamil','en-US':'English (Global)','hi-IN':'Hindi',
+      'ml-IN':'Malayalam','te-IN':'Telugu','kn-IN':'Kannada','es-ES':'Spanish',
+      'fr-FR':'French','de-DE':'German','ar-SA':'Arabic'
+    };
+
+    function pad(n){ return n < 10 ? '0' + n : '' + n; }
+    function toIso(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    function off(n){ var d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() + n); return toIso(d); }
+    function parseIso(s){
+      if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+      var p = s.split('-'); return new Date(+p[0], +p[1]-1, +p[2], 12, 0, 0);
+    }
+    function addDays(s, days){ var d = parseIso(s); if (!d) return ''; d.setDate(d.getDate() + Number(days || 0)); return toIso(d); }
+    function diffDays(a, b){ var x = parseIso(a), y = parseIso(b); return (x && y) ? Math.round((y - x) / 86400000) : 0; }
+    function fmt(s){ var d = parseIso(s); return d ? d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—'; }
+    function esc(v){
+      return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function uid(p){ return p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,6); }
+
+    function defaults(){
+      return {
+        currency:'INR', activeTab:'dashboard', activeTransferId:'t1',
+        sopFilter:'all', sopBranch:'all', sopSearch:'', editingSopId:null,
+        transfers:[
+          {
+            id:'t1', branch:'Main Office', role:'Office Admin',
+            outgoing:'Priya Nair', incoming:'Rahul Verma', manager:'Anita Rao',
+            lastWorkingDay:off(10), signed:{out:true,in:false,mgr:false},
+            items:[
+              {id:'i1',type:'responsibility',text:'Follow up on pending customer invoices every Friday',backup:'',critical:true,due:'',done:false},
+              {id:'i2',type:'responsibility',text:'Keep supplier and courier phone list updated',backup:'Anita Rao',critical:false,due:'',done:true},
+              {id:'i3',type:'task',text:'Finish monthly attendance summary for payroll',backup:'',critical:true,due:off(3),done:false},
+              {id:'i4',type:'document',text:'Return office keys, laptop, and door card',backup:'',critical:true,due:off(10),done:true},
+              {id:'i5',type:'document',text:'List shared accounts for manager to update privately',backup:'',critical:false,due:off(8),done:false}
+            ]
+          },
+          {
+            id:'t2', branch:'City Shop', role:'Store Supervisor',
+            outgoing:'Sarah Jenkins', incoming:'Tom Rivera', manager:'Hannah Lee',
+            lastWorkingDay:off(5), signed:{out:true,in:true,mgr:false},
+            items:[
+              {id:'i6',type:'responsibility',text:'Morning store opening and daily cash drawer count',backup:'Hannah Lee',critical:true,due:'',done:true},
+              {id:'i7',type:'responsibility',text:'Post weekend shift schedule for staff',backup:'Maya Patel',critical:false,due:'',done:true},
+              {id:'i8',type:'task',text:'Confirm 4 waiting customer pickup orders',backup:'',critical:false,due:off(2),done:false},
+              {id:'i9',type:'document',text:'Return shop keys and register badge',backup:'',critical:true,due:off(5),done:true}
+            ]
+          },
+          {
+            id:'t3', branch:'Service Workshop', role:'Workshop Coordinator',
+            outgoing:'Arjun Kumar', incoming:'Meera Das', manager:'Vikram Patel',
+            lastWorkingDay:off(14), signed:{out:false,in:false,mgr:false},
+            items:[
+              {id:'i10',type:'responsibility',text:'Track open job cards and pending warranty approvals',backup:'',critical:true,due:'',done:false},
+              {id:'i11',type:'responsibility',text:'Reorder fast-moving spare parts from vendors',backup:'',critical:true,due:'',done:false},
+              {id:'i12',type:'responsibility',text:'Check daily safety and oil-storage logbook',backup:'Vikram Patel',critical:false,due:'',done:true},
+              {id:'i13',type:'task',text:'Call 3 customers waiting on delivery updates',backup:'',critical:false,due:off(1),done:false},
+              {id:'i14',type:'document',text:'Hand over tool-room keys and workshop tablet',backup:'',critical:true,due:off(14),done:false}
+            ]
+          }
+        ],
+        sops:[
+          {id:'s1',title:'Daily Store Opening & Cash Count',branch:'City Shop',role:'Store Supervisor',lang:'en-US',owner:'Tom Rivera',reviewer:'Hannah Lee',cycleDays:90,lastVerified:off(-18),manualOutdated:false,content:'1. Unlock front entrance and check lights and alarms.\n2. Count starting cash float and record it in the daily book.\n3. Group ready online orders at the pickup counter.\n4. Alert the manager before 10:00 AM if cash does not match.'},
+          {id:'s2',title:'Weekly Customer Invoice Follow-Up',branch:'Main Office',role:'Office Admin',lang:'en-IN',owner:'Rahul Verma',reviewer:'Anita Rao',cycleDays:90,lastVerified:off(-112),manualOutdated:false,content:'1. Check invoices overdue by more than 7 days every Friday.\n2. Send a polite reminder email with invoice number and due date.\n3. Flag invoices overdue by 30+ days to the manager.\n4. Update the payment sheet before end of day.'},
+          {id:'s3',title:'Spare Parts Morning Stock Check',branch:'Service Workshop',role:'Workshop Coordinator',lang:'ta-IN',owner:'Meera Das',reviewer:'Vikram Patel',cycleDays:60,lastVerified:'',manualOutdated:false,content:'1. Count oil filters, brake pads, and wipers before bays open.\n2. Note items below 5 units on the reorder list.\n3. Check delivered boxes against the vendor slip before signing.\n4. Put damaged items aside and email a photo to the manager.'},
+          {id:'s4',title:'Returning Work Devices & Keys',branch:'Main Office',role:'HR / Admin',lang:'en-IN',owner:'Anita Rao',reviewer:'Anita Rao',cycleDays:90,lastVerified:off(-81),manualOutdated:false,content:'1. Collect laptop, charger, ID card, and office keys on the final afternoon.\n2. Check condition together with the leaving employee.\n3. Ask IT to deactivate email and shared app access privately.\n4. File the signed handover sheet.'},
+          {id:'s5',title:'Customer Job Estimate Walk-Around',branch:'Service Workshop',role:'Service Advisor',lang:'en-IN',owner:'Meera Das',reviewer:'Vikram Patel',cycleDays:90,lastVerified:off(-126),manualOutdated:false,content:'1. Walk around the vehicle with the customer and note visible marks.\n2. Confirm reported issues and expected pickup time.\n3. Share a written estimate before approving extra paid work.\n4. Confirm how the customer wants pickup updates.'}
+        ]
+      };
+    }
+
+    function load(){
+      try {
+        var r = localStorage.getItem(KEY);
+        if (r) { var p = JSON.parse(r); if (p && Array.isArray(p.transfers) && Array.isArray(p.sops)) return p; }
+      } catch(e){}
+      return defaults();
+    }
+    var state = load();
+    var rec = null, isRec = false, tTimer = null;
+
+    function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+    function toast(msg){
+      var el = document.getElementById('toast'); if (!el) return;
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(tTimer); tTimer = setTimeout(function(){ el.classList.remove('show'); }, 2400);
+    }
+    function el(id){ return document.getElementById(id); }
+
+    function sopStatus(s){
+      if (s.manualOutdated) return {c:'outdated',l:'Needs Review',p:'bad',n:'Flagged by team'};
+      if (!s.lastVerified) return {c:'unverified',l:'Not Checked Yet',p:'neutral',n:'Waiting for check'};
+      var due = addDays(s.lastVerified, s.cycleDays || 90);
+      var left = diffDays(toIso(new Date()), due);
+      if (left < 0) return {c:'outdated',l:'Needs Review',p:'bad',n:Math.abs(left) + ' days overdue'};
+      if (left <= 14) return {c:'due',l:'Due Soon',p:'warn',n:'Due in ' + left + 'd'};
+      return {c:'ok',l:'Up to Date',p:'ok',n:'Due ' + fmt(due)};
+    }
+    function tStats(t){
+      var items = t.items || [], tot = items.length;
+      var done = items.filter(function(i){ return i.done; }).length;
+      var pct = tot ? Math.round((done / tot) * 100) : 0;
+      var miss = items.filter(function(i){ return i.type === 'responsibility' && i.critical && !String(i.backup || '').trim(); }).length;
+      var sg = t.signed || {};
+      var sc = (sg.out ? 1 : 0) + (sg['in'] ? 1 : 0) + (sg.mgr ? 1 : 0);
+      return {tot:tot, done:done, pct:pct, miss:miss, sc:sc};
+    }
+
+    function switchTab(tab){
+      if (!TAB_META[tab]) tab = 'dashboard';
+      state.activeTab = tab; save();
+      var panels = document.querySelectorAll('.panel');
+      for (var i=0;i<panels.length;i++) panels[i].classList.toggle('active', panels[i].id === 'tab-' + tab);
+      var btns = document.querySelectorAll('#side-nav button, #mobile-nav button');
+      for (var j=0;j<btns.length;j++) btns[j].classList.toggle('active', btns[j].getAttribute('data-tab') === tab);
+      el('page-title').textContent = TAB_META[tab].t;
+      el('page-subtitle').textContent = TAB_META[tab].s;
+      renderAll();
+      try { window.scrollTo(0, 0); } catch(e){}
+    }
+
+    function renderBadges(){
+      var miss = 0;
+      state.transfers.forEach(function(t){ miss += tStats(t).miss; });
+      var old = state.sops.filter(function(s){ return sopStatus(s).c !== 'ok'; }).length;
+      var bt = el('badge-transfer'), bv = el('badge-verify');
+      if (bt){ bt.textContent = miss; bt.style.display = miss > 0 ? 'inline-block' : 'none'; }
+      if (bv){ bv.textContent = old; bv.style.display = old > 0 ? 'inline-block' : 'none'; }
+    }
+
+    function renderDashboard(){
+      var tot = 0, done = 0, signedAll = 0, missList = [];
+      state.transfers.forEach(function(t){
+        var st = tStats(t); tot += st.tot; done += st.done;
+        if (st.sc === 3) signedAll++;
+        t.items.forEach(function(i){
+          if (i.type === 'responsibility' && i.critical && !String(i.backup || '').trim()){
+            missList.push({tid:t.id, branch:t.branch, role:t.role, text:i.text});
+          }
+        });
+      });
+      var pct = tot ? Math.round((done / tot) * 100) : 0;
+      var issues = state.sops.filter(function(s){ return sopStatus(s).c !== 'ok'; });
+      var overdue = state.sops.filter(function(s){ return sopStatus(s).c === 'outdated'; }).length;
+
+      el('kpi-grid').innerHTML =
+        '<div class="kpi ' + (pct>=75?'ok':pct>=45?'':'warn') + '"><div class="kpi-label">Checklist Progress</div><div class="kpi-val">' + pct + '%</div><div class="kpi-note">' + done + ' of ' + tot + ' tasks done</div></div>' +
+        '<div class="kpi ' + (missList.length?'bad':'ok') + '"><div class="kpi-label">Missing Backups</div><div class="kpi-val">' + missList.length + '</div><div class="kpi-note">Important tasks with no cover</div></div>' +
+        '<div class="kpi ' + (issues.length?'warn':'ok') + '"><div class="kpi-label">Guides to Check</div><div class="kpi-val">' + issues.length + '</div><div class="kpi-note">' + overdue + ' overdue right now</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Active Handovers</div><div class="kpi-val">' + state.transfers.length + '</div><div class="kpi-note">' + signedAll + ' fully signed off</div></div>';
+
+      var seen = {}, branches = [];
+      state.transfers.forEach(function(t){ if (!seen[t.branch]){ seen[t.branch]=1; branches.push(t.branch); }});
+      state.sops.forEach(function(s){ if (!seen[s.branch]){ seen[s.branch]=1; branches.push(s.branch); }});
+
+      el('branch-gap-body').innerHTML = branches.map(function(b){
+        var bt = state.transfers.filter(function(t){ return t.branch === b; });
+        var bs = state.sops.filter(function(s){ return s.branch === b; });
+        var a=0, d=0, m=0;
+        bt.forEach(function(t){ var st = tStats(t); a += st.tot; d += st.done; m += st.miss; });
+        var bp = a ? Math.round((d/a)*100) : 100;
+        var bo = bs.filter(function(s){ return sopStatus(s).c !== 'ok'; }).length;
+        var stL = (m>=2 || (m>=1 && bo>=2)) ? {l:'High Risk',c:'bad'} : (m>0 || bo>0 || bp<70) ? {l:'Watch Closely',c:'warn'} : {l:'On Track',c:'ok'};
+        return '<tr><td><strong style="color:var(--navy)">' + esc(b) + '</strong></td>' +
+          '<td>' + (m ? '<span class="pill bad">' + m + ' missing</span>' : '<span class="pill ok">None</span>') + '</td>' +
+          '<td>' + (bo ? '<span class="pill warn">' + bo + ' to check</span>' : '<span class="pill ok">Fresh</span>') + '</td>' +
+          '<td><div class="prog"><div class="bar-bg"><div class="bar-fill ' + stL.c + '" style="width:' + bp + '%"></div></div><strong style="font-size:12px">' + bp + '%</strong></div></td>' +
+          '<td><span class="pill ' + stL.c + '">' + stL.l + '</span></td></tr>';
+      }).join('');
+
+      var openNorm = Math.max(tot - done - missList.length, 0);
+      var denom = Math.max(done + openNorm + missList.length, 1);
+      var r = 54, circ = 2 * Math.PI * r;
+      var lD = (done / denom) * circ, lN = (openNorm / denom) * circ, lM = (missList.length / denom) * circ;
+      el('donut-root').innerHTML =
+        '<div class="donut-box"><svg viewBox="0 0 144 144" width="144" height="144">' +
+        '<circle cx="72" cy="72" r="' + r + '" fill="none" stroke="#e2e8f0" stroke-width="17"/>' +
+        '<circle cx="72" cy="72" r="' + r + '" fill="none" stroke="#16a34a" stroke-width="17" stroke-dasharray="' + lD + ' ' + circ + '" transform="rotate(-90 72 72)"/>' +
+        '<circle cx="72" cy="72" r="' + r + '" fill="none" stroke="#2563eb" stroke-width="17" stroke-dasharray="' + lN + ' ' + circ + '" stroke-dashoffset="' + (-lD) + '" transform="rotate(-90 72 72)"/>' +
+        '<circle cx="72" cy="72" r="' + r + '" fill="none" stroke="#dc2626" stroke-width="17" stroke-dasharray="' + lM + ' ' + circ + '" stroke-dashoffset="' + (-(lD+lN)) + '" transform="rotate(-90 72 72)"/>' +
+        '</svg><div class="donut-mid"><strong>' + pct + '%</strong><span>Done</span></div></div>' +
+        '<div class="legend">' +
+        '<div class="leg-row"><span class="leg-l"><span class="leg-dot" style="background:#16a34a"></span>Done</span><strong>' + done + '</strong></div>' +
+        '<div class="leg-row"><span class="leg-l"><span class="leg-dot" style="background:#2563eb"></span>Still to do</span><strong>' + openNorm + '</strong></div>' +
+        '<div class="leg-row"><span class="leg-l"><span class="leg-dot" style="background:#dc2626"></span>Missing backup</span><strong>' + missList.length + '</strong></div></div>';
+
+      el('no-backup-list').innerHTML = missList.length ? missList.map(function(x){
+        return '<li><div><strong>' + esc(x.text) + '</strong><span class="micro">' + esc(x.branch) + ' &bull; ' + esc(x.role) + '</span></div>' +
+          '<button type="button" class="btn secondary sm no-print" onclick="openTransfer(\'' + esc(x.tid) + '\')">Assign</button></li>';
+      }).join('') : '<div class="empty">Every important responsibility has a backup person.</div>';
+
+      el('outdated-sop-list').innerHTML = issues.length ? issues.slice(0,5).map(function(s){
+        var st = sopStatus(s);
+        return '<li><div><strong>' + esc(s.title) + '</strong><span class="micro">' + esc(s.branch) + ' &bull; ' + esc(st.n) + '</span></div>' +
+          '<button type="button" class="btn secondary sm no-print" onclick="jumpSop(\'' + esc(st.c) + '\')">Review</button></li>';
+      }).join('') : '<div class="empty">All saved guides are up to date.</div>';
+
+      el('transfer-summary-body').innerHTML = state.transfers.map(function(t){
+        var st = tStats(t), bc = st.pct>=75?'ok':st.pct>=40?'':'warn';
+        return '<tr><td><strong style="color:var(--navy)">' + esc(t.branch) + '</strong></td><td>' + esc(t.role) + '</td>' +
+          '<td>' + esc(t.outgoing) + ' &rarr; ' + esc(t.incoming) + '</td>' +
+          '<td><div class="prog"><div class="bar-bg"><div class="bar-fill ' + bc + '" style="width:' + st.pct + '%"></div></div><strong style="font-size:12px">' + st.done + '/' + st.tot + '</strong></div></td>' +
+          '<td><span class="pill ' + (st.sc===3?'ok':st.sc>0?'info':'neutral') + '">' + st.sc + '/3</span></td>' +
+          '<td class="no-print"><button type="button" class="btn secondary sm" onclick="openTransfer(\'' + esc(t.id) + '\')">Open</button></td></tr>';
+      }).join('');
+    }
+
+    function openTransfer(id){ state.activeTransferId = id; switchTab('transfer'); }
+    function openNewTransferFromDash(){ switchTab('transfer'); el('new-transfer-box').style.display = 'block'; }
+    function jumpSop(c){ state.sopFilter = c; switchTab('verify'); }
+    function toggleNewTransfer(){ var b = el('new-transfer-box'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; }
+
+    function createTransfer(){
+      var br = el('nt-branch').value.trim(), ro = el('nt-role').value.trim();
+      var out = el('nt-out').value.trim(), inn = el('nt-in').value.trim();
+      var mgr = el('nt-mgr').value.trim() || 'Manager', dt = el('nt-date').value || off(14);
+      if (!br || !ro || !out || !inn){ toast('Fill team, role, leaving, and taking over names.'); return; }
+      var id = uid('t');
+      state.transfers.unshift({
+        id:id, branch:br, role:ro, outgoing:out, incoming:inn, manager:mgr, lastWorkingDay:dt,
+        signed:{out:false,'in':false,mgr:false},
+        items:[
+          {id:uid('i'),type:'responsibility',text:'List daily duties for ' + ro,backup:'',critical:true,due:'',done:false},
+          {id:uid('i'),type:'document',text:'Return keys, devices, and work badges',backup:'',critical:true,due:dt,done:false}
+        ]
+      });
+      state.activeTransferId = id;
+      ['nt-branch','nt-role','nt-out','nt-in','nt-mgr','nt-date'].forEach(function(k){ el(k).value=''; });
+      el('new-transfer-box').style.display = 'none';
+      save(); renderAll(); toast('New handover created!');
+    }
+
+    function getActiveTransfer(){
+      for (var i=0;i<state.transfers.length;i++) if (state.transfers[i].id === state.activeTransferId) return state.transfers[i];
+      return state.transfers[0] || null;
+    }
+
+    function renderTransfer(){
+      var t = getActiveTransfer(); if (!t) return;
+      state.activeTransferId = t.id;
+      el('transfer-select').innerHTML = state.transfers.map(function(x){
+        return '<option value="' + esc(x.id) + '"' + (x.id===t.id?' selected':'') + '>' + esc(x.branch) + ' — ' + esc(x.role) + ' (' + esc(x.outgoing) + ' → ' + esc(x.incoming) + ')</option>';
+      }).join('');
+      var st = tStats(t), bc = st.pct>=75?'ok':st.pct>=40?'':'warn';
+      el('transfer-header').innerHTML =
+        '<div class="t-head"><div><span class="pill info" style="margin-bottom:5px">' + esc(t.branch) + '</span>' +
+        '<h2 style="font-size:21px;margin:2px 0">' + esc(t.role) + ' Handover Sheet</h2>' +
+        '<div class="muted">' + st.done + ' of ' + st.tot + ' done (' + st.pct + '%)' + (st.miss ? ' &bull; <strong style="color:var(--bad)">' + st.miss + ' missing backup</strong>' : '') + '</div></div>' +
+        '<div style="min-width:165px"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px"><span>Progress</span><span>' + st.pct + '%</span></div>' +
+        '<div class="bar-bg" style="height:9px"><div class="bar-fill ' + bc + '" style="width:' + st.pct + '%"></div></div></div></div>' +
+        '<div class="t-meta"><div><span>Leaving</span><strong>' + esc(t.outgoing) + '</strong></div>' +
+        '<div><span>Taking Over</span><strong>' + esc(t.incoming) + '</strong></div>' +
+        '<div><span>Manager</span><strong>' + esc(t.manager) + '</strong></div>' +
+        '<div><span>Last Day</span><strong>' + fmt(t.lastWorkingDay) + '</strong></div></div>';
+
+      var groups = [
+        {k:'responsibility',l:'Key Responsibilities (Assign a backup person)'},
+        {k:'task',l:'Open Tasks to Finish'},
+        {k:'document',l:'Keys, Files & Access to Return'}
+      ];
+      el('transfer-items-root').innerHTML = groups.map(function(g){
+        var list = t.items.filter(function(i){ return i.type === g.k; });
+        var dn = list.filter(function(i){ return i.done; }).length;
+        var rows = list.length ? list.map(function(i){
+          var miss = i.type === 'responsibility' && i.critical && !String(i.backup || '').trim();
+          return '<div class="i-row"><input type="checkbox"' + (i.done?' checked':'') + ' onchange="toggleItem(\'' + esc(i.id) + '\')" aria-label="Mark done"/>' +
+            '<div><div class="i-txt' + (i.done?' done':'') + '">' + esc(i.text) + '</div><div class="i-meta">' +
+            (i.critical ? '<span class="pill bad">Important</span>' : '') +
+            (miss ? '<span class="pill warn">Backup needed</span>' : '') +
+            (i.due ? '<span>Due: ' + fmt(i.due) + '</span>' : '') +
+            (i.type === 'responsibility' ? '<span style="display:inline-flex;align-items:center;gap:4px">Backup: <input type="text" class="bk-in' + (miss?' miss':'') + '" value="' + esc(i.backup) + '" placeholder="Name..." onchange="setBackup(\'' + esc(i.id) + '\',this.value)"/></span>' : '') +
+            '</div></div><button type="button" class="btn ghost-bad sm no-print" onclick="delItem(\'' + esc(i.id) + '\')" title="Remove">&times;</button></div>';
+        }).join('') : '<div class="muted" style="padding:8px 6px">No items here yet.</div>';
+        return '<div class="cat-h"><span>' + g.l + '</span><span class="pill neutral">' + dn + '/' + list.length + '</span></div>' + rows;
+      }).join('');
+
+      var sg = t.signed || {};
+      var who = [
+        {k:'out',r:'Outgoing Employee',n:t.outgoing,p:'Shared everything I know'},
+        {k:'in',r:'Person Taking Over',n:t.incoming,p:'Clear on my new tasks'},
+        {k:'mgr',r:'Approving Manager',n:t.manager,p:'Checked & approved'}
+      ];
+      el('sig-grid').innerHTML = who.map(function(w){
+        var c = !!sg[w.k];
+        return '<div class="sig-card' + (c?' signed':'') + '"><div class="sig-role">' + w.r + '</div><div class="sig-name">' + esc(w.n) + '</div>' +
+          '<label class="sig-check"><input type="checkbox"' + (c?' checked':'') + ' onchange="toggleSign(\'' + w.k + '\')"/><span>' + w.p + '</span></label>' +
+          '<div class="sig-line">Signature &amp; Date</div></div>';
+      }).join('');
+    }
+
+    function addTransferItem(){
+      var txt = el('ai-text').value.trim(); if (!txt){ toast('Write a short description first.'); return; }
+      var t = getActiveTransfer(); if (!t) return;
+      t.items.push({id:uid('i'),type:el('ai-type').value,text:txt,backup:el('ai-backup').value.trim(),due:el('ai-due').value,critical:el('ai-critical').checked,done:false});
+      el('ai-text').value=''; el('ai-backup').value=''; el('ai-due').value=''; el('ai-critical').checked=false;
+      save(); renderAll(); toast('Added to checklist.');
+    }
+    function toggleItem(id){
+      var t = getActiveTransfer(); if (!t) return;
+      t.items.forEach(function(i){ if (i.id === id) i.done = !i.done; });
+      save(); renderAll();
+    }
+    function setBackup(id, val){
+      var t = getActiveTransfer(); if (!t) return;
+      t.items.forEach(function(i){ if (i.id === id) i.backup = String(val || '').trim(); });
+      save(); renderAll(); toast('Backup updated.');
+    }
+    function delItem(id){
+      var t = getActiveTransfer(); if (!t) return;
+      t.items = t.items.filter(function(i){ return i.id !== id; });
+      save(); renderAll();
+    }
+    function toggleSign(k){
+      var t = getActiveTransfer(); if (!t) return;
+      if (!t.signed) t.signed = {out:false,'in':false,mgr:false};
+      t.signed[k] = !t.signed[k]; save(); renderAll();
+    }
+
+    /* Voice-to-Steps (no regex lookbehind) */
+    function vStat(msg, on){
+      el('voice-status-text').textContent = msg;
+      el('voice-status').classList.toggle('rec', !!on);
+    }
+    function updatePreview(){
+      var raw = el('v-text').value.trim();
+      var box = el('voice-preview');
+      if (!raw){ box.textContent = 'Start speaking or typing on the left to preview your guide here.'; return; }
+      var title = el('v-title').value.trim() || 'Untitled Guide';
+      var br = el('v-branch').value.trim() || 'Team';
+      var ro = el('v-role').value.trim() || 'Role';
+      box.textContent = title + '\n' + br + ' · ' + ro + '\n\n' + raw;
+    }
+    function startDictation(){
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR){ vStat('Mic dictation is not available in this browser. Type below or open in Chrome/Edge.', false); toast('Use Chrome or Edge for live voice.'); return; }
+      try {
+        rec = new SR();
+        rec.lang = el('v-lang').value || 'en-IN';
+        rec.continuous = true; rec.interimResults = false;
+        rec.onstart = function(){
+          isRec = true; el('btn-rec-start').disabled = true; el('btn-rec-stop').disabled = false;
+          vStat('Listening in ' + (LANGS[rec.lang] || rec.lang) + '... speak clearly.', true);
+        };
+        rec.onresult = function(ev){
+          var add = '';
+          for (var i=ev.resultIndex; i<ev.results.length; i++){
+            if (ev.results[i].isFinal) add += ev.results[i][0].transcript + ' ';
+          }
+          if (add.trim()){
+            var ta = el('v-text');
+            ta.value = (ta.value ? ta.value.trim() + ' ' : '') + add.trim();
+            updatePreview();
+          }
+        };
+        rec.onerror = function(){ vStat('Mic stopped. Check mic permission or keep typing below.', false); };
+        rec.onend = function(){
+          isRec = false; el('btn-rec-start').disabled = false; el('btn-rec-stop').disabled = true;
+          if (el('voice-status').classList.contains('rec')) vStat('Stopped. Press Clean Steps to number your guide.', false);
+        };
+        rec.start();
+      } catch(e){ vStat('Could not start mic. Check permissions or type below.', false); }
+    }
+    function stopDictation(){
+      if (rec && isRec){ try { rec.stop(); } catch(e){} }
+      vStat('Stopped. Review your text or press Clean Steps.', false);
+    }
+    function formatAsSop(){
+      var ta = el('v-text'), raw = ta.value.trim();
+      if (!raw){ toast('Speak or type notes first.'); return; }
+      var parts = raw.replace(/([.!?\u0964])\s+/g, '$1\n').split(/\n+/)
+        .map(function(s){ return s.replace(/^\d+[\).\s-]+/, '').trim(); })
+        .filter(function(s){ return s.length > 0; });
+      ta.value = parts.map(function(p, i){ return (i+1) + '. ' + p; }).join('\n');
+      updatePreview(); toast('Numbered into clean steps.');
+    }
+    function clearVoice(){
+      ['v-branch','v-role','v-title','v-text','v-owner','v-reviewer'].forEach(function(id){ el(id).value=''; });
+      vStat('Cleared. Ready for a new guide.', false); updatePreview();
+    }
+    function copyVoicePreview(){
+      var txt = el('voice-preview').textContent.trim();
+      if (!txt || txt.indexOf('Start speaking') === 0){ toast('Nothing to copy yet.'); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ toast('Steps copied!'); }).catch(function(){ toast('Select text to copy.'); });
+      } else toast('Select text to copy.');
+    }
+    function saveVoiceSop(){
+      var title = el('v-title').value.trim(), content = el('v-text').value.trim();
+      if (!title || !content){ toast('Enter a Guide Name and steps first.'); return; }
+      state.sops.unshift({
+        id:uid('s'), title:title, branch:el('v-branch').value.trim() || 'Main Office',
+        role:el('v-role').value.trim() || 'General', lang:el('v-lang').value || 'en-IN',
+        owner:el('v-owner').value.trim() || 'Unassigned', reviewer:el('v-reviewer').value.trim() || 'Manager',
+        cycleDays:Number(el('v-cycle').value) || 90, lastVerified:'', manualOutdated:false, content:content
+      });
+      clearVoice(); state.sopFilter = 'all'; save(); switchTab('verify'); toast('Guide saved!');
+    }
+
+    /* Check Old Guides */
+    function renderSops(){
+      var filters = [{k:'all',l:'All'},{k:'outdated',l:'Needs Review'},{k:'due',l:'Due Soon'},{k:'unverified',l:'Not Checked'},{k:'ok',l:'Up to Date'}];
+      el('sop-status-filters').innerHTML = filters.map(function(f){
+        var cnt = f.k==='all' ? state.sops.length : state.sops.filter(function(s){ return sopStatus(s).c === f.k; }).length;
+        return '<button type="button" class="chip' + (state.sopFilter===f.k?' active':'') + '" onclick="setSopFilter(\'' + f.k + '\')">' + f.l + ' (' + cnt + ')</button>';
+      }).join('');
+
+      var seen = {}, brs = [];
+      state.sops.forEach(function(s){ if (!seen[s.branch]){ seen[s.branch]=1; brs.push(s.branch); }});
+      el('sop-branch-filter').innerHTML = '<option value="all">All Teams</option>' + brs.map(function(b){
+        return '<option value="' + esc(b) + '"' + (state.sopBranch===b?' selected':'') + '>' + esc(b) + '</option>';
+      }).join('');
+
+      var q = String(state.sopSearch || '').toLowerCase();
+      var list = state.sops.filter(function(s){
+        if (state.sopFilter !== 'all' && sopStatus(s).c !== state.sopFilter) return false;
+        if (state.sopBranch !== 'all' && s.branch !== state.sopBranch) return false;
+        if (q && (s.title + ' ' + s.role + ' ' + s.branch + ' ' + s.content).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      if (!list.length){ el('sop-list-root').innerHTML = '<div class="empty">No guides match this filter.</div>'; return; }
+
+      el('sop-list-root').innerHTML = list.map(function(s){
+        var st = sopStatus(s), ed = state.editingSopId === s.id;
+        var body = ed ?
+          '<div class="sop-ed"><div class="form-grid">' +
+          '<div><label class="field">Guide Name</label><input id="ed-t-' + esc(s.id) + '" type="text" value="' + esc(s.title) + '"/></div>' +
+          '<div><label class="field">Owner</label><input id="ed-o-' + esc(s.id) + '" type="text" value="' + esc(s.owner) + '"/></div>' +
+          '<div><label class="field">Check Every</label><select id="ed-d-' + esc(s.id) + '">' +
+          [30,60,90,180].map(function(d){ return '<option value="' + d + '"' + (Number(s.cycleDays)===d?' selected':'') + '>' + d + ' days</option>'; }).join('') +
+          '</select></div></div><label class="field">Steps</label><textarea id="ed-c-' + esc(s.id) + '" style="min-height:110px">' + esc(s.content) + '</textarea>' +
+          '<div class="btn-row" style="margin-top:9px"><button type="button" class="btn success sm" onclick="saveEdit(\'' + esc(s.id) + '\')">Save</button>' +
+          '<button type="button" class="btn secondary sm" onclick="cancelEdit()">Cancel</button></div></div>'
+          :
+          '<div class="sop-b">' + esc(s.content) + '</div><div class="btn-row no-print">' +
+          '<button type="button" class="btn success sm" onclick="verifySop(\'' + esc(s.id) + '\')">Mark Up to Date</button>' +
+          '<button type="button" class="btn secondary sm" onclick="flagSop(\'' + esc(s.id) + '\')">Flag Outdated</button>' +
+          '<button type="button" class="btn secondary sm" onclick="editSop(\'' + esc(s.id) + '\')">Edit</button>' +
+          '<button type="button" class="btn secondary sm" onclick="copySop(\'' + esc(s.id) + '\')">Copy</button>' +
+          '<button type="button" class="btn ghost-bad sm" style="margin-left:auto" onclick="delSop(\'' + esc(s.id) + '\')">Delete</button></div>';
+
+        return '<div class="sop ' + st.c + '"><div class="sop-h"><div><h3 class="sop-t">' + esc(s.title) + '</h3>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill info">' + esc(s.branch) + '</span>' +
+          '<span class="pill neutral">' + esc(s.role) + '</span><span class="pill neutral">' + esc(LANGS[s.lang] || s.lang) + '</span></div></div>' +
+          '<span class="pill ' + st.p + '">' + st.l + ' &bull; ' + esc(st.n) + '</span></div>' +
+          '<div class="sop-m"><span><strong>Owner:</strong> ' + esc(s.owner) + '</span><span><strong>Checker:</strong> ' + esc(s.reviewer) + '</span>' +
+          '<span><strong>Last checked:</strong> ' + (s.lastVerified ? fmt(s.lastVerified) : 'Never') + '</span><span><strong>Every:</strong> ' + esc(s.cycleDays) + ' days</span></div>' +
+          body + '</div>';
+      }).join('');
+    }
+    function setSopFilter(k){ state.sopFilter = k; save(); renderSops(); }
+    function verifySop(id){ state.sops.forEach(function(s){ if (s.id===id){ s.lastVerified=toIso(new Date()); s.manualOutdated=false; }}); save(); renderAll(); toast('Marked up to date!'); }
+    function flagSop(id){ state.sops.forEach(function(s){ if (s.id===id) s.manualOutdated=true; }); save(); renderAll(); toast('Flagged for review.'); }
+    function editSop(id){ state.editingSopId = id; renderSops(); }
+    function cancelEdit(){ state.editingSopId = null; renderSops(); }
+    function saveEdit(id){
+      state.sops.forEach(function(s){
+        if (s.id===id){
+          s.title = el('ed-t-' + id).value.trim() || s.title;
+          s.owner = el('ed-o-' + id).value.trim() || s.owner;
+          s.cycleDays = Number(el('ed-d-' + id).value) || 90;
+          s.content = el('ed-c-' + id).value.trim() || s.content;
+        }
+      });
+      state.editingSopId = null; save(); renderAll(); toast('Guide updated.');
+    }
+    function copySop(id){
+      var s = state.sops.filter(function(x){ return x.id===id; })[0]; if (!s) return;
+      var txt = s.title + ' (' + s.branch + ' — ' + s.role + ')\n\n' + s.content;
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ toast('Guide copied!'); }).catch(function(){ toast('Select text to copy.'); });
+      } else toast('Select text to copy.');
+    }
+    function delSop(id){ state.sops = state.sops.filter(function(s){ return s.id !== id; }); save(); renderAll(); toast('Guide deleted.'); }
+
+    /* Pricing & Reset */
+    function setCurrency(c){ state.currency = c; save(); renderPricing(); }
+    function renderPricing(){
+      var inr = state.currency !== 'USD';
+      el('cur-inr').classList.toggle('active', inr);
+      el('cur-usd').classList.toggle('active', !inr);
+      el('price-free').innerHTML = inr ? '&#8377;0' : '$0';
+      el('price-pack').innerHTML = inr ? '&#8377;499' : '$19';
+      el('price-monthly').innerHTML = inr ? '&#8377;1,499' : '$49';
+    }
+    function resetDemo(){
+      var tab = state.activeTab; state = defaults(); state.activeTab = tab;
+      save(); renderAll(); toast('Sample data restored.');
+    }
+    function renderAll(){ renderDashboard(); renderTransfer(); renderSops(); renderPricing(); renderBadges(); updatePreview(); }
+
+    /* Bindings */
+    try {
+      var nb = document.querySelectorAll('#side-nav button, #mobile-nav button');
+      for (var n=0; n<nb.length; n++){
+        (function(btn){ btn.addEventListener('click', function(){ switchTab(btn.getAttribute('data-tab')); }); })(nb[n]);
+      }
+      el('transfer-select').addEventListener('change', function(e){ state.activeTransferId = e.target.value; save(); renderTransfer(); });
+      el('sop-branch-filter').addEventListener('change', function(e){ state.sopBranch = e.target.value; renderSops(); });
+      el('sop-search').addEventListener('input', function(e){ state.sopSearch = e.target.value; renderSops(); });
+      ['v-title','v-branch','v-role','v-text'].forEach(function(id){ el(id).addEventListener('input', updatePreview); });
+      el('ai-text').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); addTransferItem(); }});
+      switchTab(state.activeTab || 'dashboard');
+    } catch(err) {
+      try { renderAll(); } catch(e2){}
+    }
+  </script>
+</body>
+</html>
